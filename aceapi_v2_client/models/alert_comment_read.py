@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -18,6 +18,7 @@ class AlertCommentRead:
         comment_id (int):
         alert_uuid (str):
         insert_date (datetime.datetime):
+        edited_at (datetime.datetime | None): when the text last changed; null if never edited
         user_id (int):
         user_display_name (str):
         comment (str):
@@ -26,6 +27,7 @@ class AlertCommentRead:
     comment_id: int
     alert_uuid: str
     insert_date: datetime.datetime
+    edited_at: datetime.datetime | None
     user_id: int
     user_display_name: str
     comment: str
@@ -37,6 +39,12 @@ class AlertCommentRead:
         alert_uuid = self.alert_uuid
 
         insert_date = self.insert_date.isoformat()
+
+        edited_at: None | str
+        if isinstance(self.edited_at, datetime.datetime):
+            edited_at = self.edited_at.isoformat()
+        else:
+            edited_at = self.edited_at
 
         user_id = self.user_id
 
@@ -51,6 +59,7 @@ class AlertCommentRead:
                 "comment_id": comment_id,
                 "alert_uuid": alert_uuid,
                 "insert_date": insert_date,
+                "edited_at": edited_at,
                 "user_id": user_id,
                 "user_display_name": user_display_name,
                 "comment": comment,
@@ -68,6 +77,21 @@ class AlertCommentRead:
 
         insert_date = datetime.datetime.fromisoformat(d.pop("insert_date"))
 
+        def _parse_edited_at(data: object) -> datetime.datetime | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                edited_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return edited_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None, data)
+
+        edited_at = _parse_edited_at(d.pop("edited_at"))
+
         user_id = d.pop("user_id")
 
         user_display_name = d.pop("user_display_name")
@@ -78,6 +102,7 @@ class AlertCommentRead:
             comment_id=comment_id,
             alert_uuid=alert_uuid,
             insert_date=insert_date,
+            edited_at=edited_at,
             user_id=user_id,
             user_display_name=user_display_name,
             comment=comment,

@@ -18,11 +18,13 @@ class RecentAlertSummary:
         uuid (str):
         disposition (str):
         insert_date (datetime.datetime):
+        queue (str):
     """
 
     uuid: str
     disposition: str
     insert_date: datetime.datetime
+    queue: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -32,6 +34,8 @@ class RecentAlertSummary:
 
         insert_date = self.insert_date.isoformat()
 
+        queue = self.queue
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -39,6 +43,7 @@ class RecentAlertSummary:
                 "uuid": uuid,
                 "disposition": disposition,
                 "insert_date": insert_date,
+                "queue": queue,
             }
         )
 
@@ -53,10 +58,13 @@ class RecentAlertSummary:
 
         insert_date = datetime.datetime.fromisoformat(d.pop("insert_date"))
 
+        queue = d.pop("queue")
+
         recent_alert_summary = cls(
             uuid=uuid,
             disposition=disposition,
             insert_date=insert_date,
+            queue=queue,
         )
 
         recent_alert_summary.additional_properties = d

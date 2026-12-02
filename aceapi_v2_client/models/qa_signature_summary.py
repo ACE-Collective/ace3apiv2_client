@@ -26,7 +26,10 @@ class QASignatureSummary:
         stored_count (int): files stored for this rule, across versions
         version_count (int): how many versions of the rule have matched
         enabled (bool | None | Unset): the rule's enabled meta; null when the rule is missing
-        current_version (None | str | Unset): the version of the rule as loaded now; null when the rule is missing
+        current_version (None | str | Unset): the commit of the rule's repository as loaded now; null when the rule is
+            missing
+        current_content_hash (None | str | Unset): the content hash of the rule as loaded now, which is the
+            signature_version its matches are filed under; null when the rule is missing
         source_path (None | str | Unset): the rule's file, relative to its repository
         tags (list[str] | Unset):
         namespace (None | str | Unset): the yara namespace of the most recent match
@@ -42,6 +45,7 @@ class QASignatureSummary:
     version_count: int
     enabled: bool | None | Unset = UNSET
     current_version: None | str | Unset = UNSET
+    current_content_hash: None | str | Unset = UNSET
     source_path: None | str | Unset = UNSET
     tags: list[str] | Unset = UNSET
     namespace: None | str | Unset = UNSET
@@ -73,6 +77,12 @@ class QASignatureSummary:
             current_version = UNSET
         else:
             current_version = self.current_version
+
+        current_content_hash: None | str | Unset
+        if isinstance(self.current_content_hash, Unset):
+            current_content_hash = UNSET
+        else:
+            current_content_hash = self.current_content_hash
 
         source_path: None | str | Unset
         if isinstance(self.source_path, Unset):
@@ -122,6 +132,8 @@ class QASignatureSummary:
             field_dict["enabled"] = enabled
         if current_version is not UNSET:
             field_dict["current_version"] = current_version
+        if current_content_hash is not UNSET:
+            field_dict["current_content_hash"] = current_content_hash
         if source_path is not UNSET:
             field_dict["source_path"] = source_path
         if tags is not UNSET:
@@ -167,6 +179,17 @@ class QASignatureSummary:
             return cast(None | str | Unset, data)
 
         current_version = _parse_current_version(d.pop("current_version", UNSET))
+
+        def _parse_current_content_hash(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        current_content_hash = _parse_current_content_hash(
+            d.pop("current_content_hash", UNSET)
+        )
 
         def _parse_source_path(data: object) -> None | str | Unset:
             if data is None:
@@ -231,6 +254,7 @@ class QASignatureSummary:
             version_count=version_count,
             enabled=enabled,
             current_version=current_version,
+            current_content_hash=current_content_hash,
             source_path=source_path,
             tags=tags,
             namespace=namespace,

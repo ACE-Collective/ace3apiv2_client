@@ -25,19 +25,23 @@ class ObservableLookupRequest:
     since bounds the counted/listed alerts by insert_date but does NOT filter events — an old
     event membership is still worth surfacing. exclude_alert_uuids removes specific alerts
     (typically the caller's own) from counts, recent alerts, and events; unknown UUIDs are
-    silently ignored.
+    silently ignored. queues names the alert queues to count; without it only the default queue
+    counts, so prevalence ignores test runs and special-purpose queues.
 
         Attributes:
             observables (list[LookupPair]):
             recent_alert_limit (int | Unset):  Default: 5.
             exclude_alert_uuids (list[str] | Unset):
             since (datetime.datetime | None | Unset):
+            queues (list[str] | None | Unset): the alert queues to count and list alerts from; the default queue when
+                omitted
     """
 
     observables: list[LookupPair]
     recent_alert_limit: int | Unset = 5
     exclude_alert_uuids: list[str] | Unset = UNSET
     since: datetime.datetime | None | Unset = UNSET
+    queues: list[str] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -60,6 +64,15 @@ class ObservableLookupRequest:
         else:
             since = self.since
 
+        queues: list[str] | None | Unset
+        if isinstance(self.queues, Unset):
+            queues = UNSET
+        elif isinstance(self.queues, list):
+            queues = self.queues
+
+        else:
+            queues = self.queues
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -73,6 +86,8 @@ class ObservableLookupRequest:
             field_dict["exclude_alert_uuids"] = exclude_alert_uuids
         if since is not UNSET:
             field_dict["since"] = since
+        if queues is not UNSET:
+            field_dict["queues"] = queues
 
         return field_dict
 
@@ -109,11 +124,29 @@ class ObservableLookupRequest:
 
         since = _parse_since(d.pop("since", UNSET))
 
+        def _parse_queues(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                queues_type_0 = cast(list[str], data)
+
+                return queues_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        queues = _parse_queues(d.pop("queues", UNSET))
+
         observable_lookup_request = cls(
             observables=observables,
             recent_alert_limit=recent_alert_limit,
             exclude_alert_uuids=exclude_alert_uuids,
             since=since,
+            queues=queues,
         )
 
         observable_lookup_request.additional_properties = d

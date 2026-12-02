@@ -15,14 +15,16 @@ T = TypeVar("T", bound="DetectionCreate")
 
 @_attrs_define
 class DetectionCreate:
-    """Add a detection. The observable need not have ever been seen.
+    """Add a detection. Omit expires_on for the configured lifetime; null means never expire.
 
-    Attributes:
-        type_ (str):
-        value (str):
-        expires_on (datetime.datetime | None | Unset):
-        detection_context (None | str | Unset):
-        batch_id (None | str | Unset):
+    The observable need not have ever been seen.
+
+        Attributes:
+            type_ (str):
+            value (str):
+            expires_on (datetime.datetime | None | Unset):
+            detection_context (None | str | Unset):
+            batch_id (None | str | Unset):
     """
 
     type_: str

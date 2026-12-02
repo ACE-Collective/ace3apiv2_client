@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from typing_extensions import Self
+
+from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="ObservableCommentSummary")
 
@@ -19,11 +21,13 @@ class ObservableCommentSummary:
         comment (str):
         user_display_name (str):
         insert_date (datetime.datetime):
+        edited_at (datetime.datetime | None | Unset):
     """
 
     comment: str
     user_display_name: str
     insert_date: datetime.datetime
+    edited_at: datetime.datetime | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -32,6 +36,14 @@ class ObservableCommentSummary:
         user_display_name = self.user_display_name
 
         insert_date = self.insert_date.isoformat()
+
+        edited_at: None | str | Unset
+        if isinstance(self.edited_at, Unset):
+            edited_at = UNSET
+        elif isinstance(self.edited_at, datetime.datetime):
+            edited_at = self.edited_at.isoformat()
+        else:
+            edited_at = self.edited_at
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -42,6 +54,8 @@ class ObservableCommentSummary:
                 "insert_date": insert_date,
             }
         )
+        if edited_at is not UNSET:
+            field_dict["edited_at"] = edited_at
 
         return field_dict
 
@@ -54,10 +68,28 @@ class ObservableCommentSummary:
 
         insert_date = datetime.datetime.fromisoformat(d.pop("insert_date"))
 
+        def _parse_edited_at(data: object) -> datetime.datetime | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                edited_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return edited_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None | Unset, data)
+
+        edited_at = _parse_edited_at(d.pop("edited_at", UNSET))
+
         observable_comment_summary = cls(
             comment=comment,
             user_display_name=user_display_name,
             insert_date=insert_date,
+            edited_at=edited_at,
         )
 
         observable_comment_summary.additional_properties = d

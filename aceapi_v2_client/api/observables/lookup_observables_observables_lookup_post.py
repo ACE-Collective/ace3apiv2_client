@@ -75,7 +75,9 @@ def sync_detailed(
             since bounds the counted/listed alerts by insert_date but does NOT filter events — an old
             event membership is still worth surfacing. exclude_alert_uuids removes specific alerts
             (typically the caller's own) from counts, recent alerts, and events; unknown UUIDs are
-            silently ignored.
+            silently ignored. queues names the alert queues to count; without it only the default
+            queue
+            counts, so prevalence ignores test runs and special-purpose queues.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -111,7 +113,9 @@ def sync(
             since bounds the counted/listed alerts by insert_date but does NOT filter events — an old
             event membership is still worth surfacing. exclude_alert_uuids removes specific alerts
             (typically the caller's own) from counts, recent alerts, and events; unknown UUIDs are
-            silently ignored.
+            silently ignored. queues names the alert queues to count; without it only the default
+            queue
+            counts, so prevalence ignores test runs and special-purpose queues.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -142,7 +146,9 @@ async def asyncio_detailed(
             since bounds the counted/listed alerts by insert_date but does NOT filter events — an old
             event membership is still worth surfacing. exclude_alert_uuids removes specific alerts
             (typically the caller's own) from counts, recent alerts, and events; unknown UUIDs are
-            silently ignored.
+            silently ignored. queues names the alert queues to count; without it only the default
+            queue
+            counts, so prevalence ignores test runs and special-purpose queues.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -176,7 +182,9 @@ async def asyncio(
             since bounds the counted/listed alerts by insert_date but does NOT filter events — an old
             event membership is still worth surfacing. exclude_alert_uuids removes specific alerts
             (typically the caller's own) from counts, recent alerts, and events; unknown UUIDs are
-            silently ignored.
+            silently ignored. queues names the alert queues to count; without it only the default
+            queue
+            counts, so prevalence ignores test runs and special-purpose queues.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

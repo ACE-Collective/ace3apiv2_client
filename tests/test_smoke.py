@@ -41,7 +41,11 @@ from aceapi_v2_client.api.saved_filters import (
     update_saved_filter_saved_filters_filter_uuid_patch,
 )
 from aceapi_v2_client.api.search import search_alerts_search_alerts_post
-from aceapi_v2_client.api.signatures import list_signatures_signatures_yara_qa_get
+from aceapi_v2_client.api.signatures import (
+    get_item_signatures_tuning_items_item_id_get,
+    list_items_signatures_tuning_items_get,
+    list_signatures_signatures_yara_qa_get,
+)
 from aceapi_v2_client.api.users import (
     get_me_users_me_get,
     get_preferences_users_me_preferences_get,
@@ -161,6 +165,20 @@ def test_list_yara_qa_signatures(client):
     assert response.status_code == 200
     assert response.parsed is not None
     assert isinstance(response.parsed.data, list)
+
+
+def test_list_signature_tuning_items(client):
+    # read-only: the default listing (open and in-progress items with a live
+    # request), and if it holds anything, fetch the first item back by id
+    response = list_items_signatures_tuning_items_get.sync_detailed(client=client, limit=5)
+    assert response.status_code == 200
+    assert response.parsed is not None
+    assert isinstance(response.parsed.data, list)
+    if response.parsed.data:
+        first = response.parsed.data[0]
+        item = get_item_signatures_tuning_items_item_id_get.sync(item_id=first.id, client=client)
+        assert item is not None
+        assert item.id == first.id
 
 
 def test_list_alerts(client):

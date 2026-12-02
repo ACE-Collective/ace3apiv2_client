@@ -4,7 +4,7 @@
 package_name_override: aceapi_v2_client
 project_name_override: aceapi-v2-client
 # keep generated package metadata in sync with the hand-authored pyproject.toml
-package_version_override: 2.6.0
+package_version_override: 2.7.0
 
 # the generator only understands application/json, application/octet-stream and
 # text/*; any other response type makes it drop the success response entirely,

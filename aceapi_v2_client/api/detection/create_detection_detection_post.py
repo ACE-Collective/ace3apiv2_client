@@ -68,7 +68,10 @@ def sync_detailed(
     """Create Detection
 
     Args:
-        body (DetectionCreate): Add a detection. The observable need not have ever been seen.
+        body (DetectionCreate): Add a detection. Omit expires_on for the configured lifetime; null
+            means never expire.
+
+            The observable need not have ever been seen.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -97,7 +100,10 @@ def sync(
     """Create Detection
 
     Args:
-        body (DetectionCreate): Add a detection. The observable need not have ever been seen.
+        body (DetectionCreate): Add a detection. Omit expires_on for the configured lifetime; null
+            means never expire.
+
+            The observable need not have ever been seen.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -121,7 +127,10 @@ async def asyncio_detailed(
     """Create Detection
 
     Args:
-        body (DetectionCreate): Add a detection. The observable need not have ever been seen.
+        body (DetectionCreate): Add a detection. Omit expires_on for the configured lifetime; null
+            means never expire.
+
+            The observable need not have ever been seen.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -148,7 +157,10 @@ async def asyncio(
     """Create Detection
 
     Args:
-        body (DetectionCreate): Add a detection. The observable need not have ever been seen.
+        body (DetectionCreate): Add a detection. Omit expires_on for the configured lifetime; null
+            means never expire.
+
+            The observable need not have ever been seen.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

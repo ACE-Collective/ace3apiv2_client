@@ -87,6 +87,44 @@ available structurally as `SearchFiltersBody(detection_points=[...])`.
 `POST /search/similar` takes an alert UUID instead and returns the alerts nearest
 to it.
 
+### Working the signature tuning queue
+
+Analysts add to the tuning queue when they disposition an alert as a false
+positive: each signature that fired gets an *item*, and each alert a *request* on
+it. An external process works the queue through `/signatures/tuning`:
+
+```python
+from aceapi_v2_client.api.signatures import (
+    list_items_signatures_tuning_items_get,
+    set_state_signatures_tuning_items_item_id_state_post,
+)
+from aceapi_v2_client.models import StateChange, StateChangeState
+
+# with no filter: the open and in-progress items that still have a live request
+cursor = None
+while True:
+    page = list_items_signatures_tuning_items_get.sync(client=client, cursor=cursor)
+    for item in page.data:
+        print(item.id, item.signature_uuid, item.state, item.live_requests, item.versions)
+    cursor = page.next_cursor
+    if not cursor:
+        break
+
+# close an item once the signature is fixed (version: for a git-backed signature, the commit)
+item = set_state_signatures_tuning_items_item_id_state_post.sync(
+    item_id=42,
+    client=client,
+    body=StateChange(state=StateChangeState.TUNED, version="abc1234", comment="narrowed the regex"),
+)
+```
+
+Items move `open` -> `in_progress` -> `tuned` or `declined`; the last two are
+final (any other transition is a `409`). To pull incrementally, pass
+`changed_since=` the time the previous pull *started*. Delivery is at-least-once.
+Reading items needs `signature:read`, reading an item's requests also
+`alert:read`, and changing state `signature:tune`. A request can be withdrawn by
+the analyst who made it (`alert:write`) or by a holder of `signature:tune`.
+
 ### Async usage
 
 ```python
@@ -119,7 +157,8 @@ endpoints are permission-gated — including `/observable-types/`, the
 endpoints (`signature:read`; the yara-qa downloads need `signature:download`), and
 `/common/valid_*`, as well as the alert listing (`alert:read`), remediation
 (`remediation:read` / `remediation:write`), file collection
-(`file_collection:read`), CLI (`cli:execute`) and `svs` endpoints (`svs:run_read`,
+(`file_collection:read`), email archive (`email:read`), signature tuning (see
+below), CLI (`cli:execute`) and `svs` endpoints (`svs:run_read`,
 `svs:run_manage`, `svs:admin`, and `signature:read` / `signature:download` for the
 samples). Only `/health/ping`, `/common/ping`,
 `/common/supported_api_version`, and `/users/me/apikeys` are reachable with any
@@ -155,19 +194,20 @@ for key in list_my_api_keys_users_me_apikeys_get.sync(client=client):
 
 ## Endpoint coverage
 
-The client covers **every endpoint the API publishes** — all 256 operations
+The client covers **every endpoint the API publishes** — all 271 operations
 across the groups below. `tests/test_coverage.py` enforces this: it reads the
 vendored `openapi.json`, imports the matching module for each operation, and
 fails if the API grew an endpoint the client has not been regenerated for (or
 kept one the API dropped). It needs no running instance.
 
 <details>
-<summary><code>aceapi_v2_client.api.alerts</code> — 25 operations</summary>
+<summary><code>aceapi_v2_client.api.alerts</code> — 26 operations</summary>
 
 | operation | module |
 | --------- | ------ |
 | `GET /alerts/` | `list_alerts_alerts_get` |
 | `POST /alerts/bulk-add-observable` | `bulk_add_observable_alerts_bulk_add_observable_post` |
+| `POST /alerts/commonalities` | `alert_commonalities_alerts_commonalities_post` |
 | `GET /alerts/count` | `count_alerts_alerts_count_get` |
 | `GET /alerts/date-range` | `resolve_date_range_alerts_date_range_get` |
 | `GET /alerts/export/csv` | `export_alerts_csv_alerts_export_csv_get` |
@@ -263,11 +303,14 @@ kept one the API dropped). It needs no running instance.
 </details>
 
 <details>
-<summary><code>aceapi_v2_client.api.email</code> — 1 operations</summary>
+<summary><code>aceapi_v2_client.api.email</code> — 4 operations</summary>
 
 | operation | module |
 | --------- | ------ |
 | `GET /email/archive` | `get_archived_email_email_archive_get` |
+| `POST /email/archive/download` | `download_archived_emails_email_archive_download_post` |
+| `POST /email/archive/lookup` | `lookup_archived_emails_email_archive_lookup_post` |
+| `GET /email/archive/{sha256}` | `get_archived_email_copy_email_archive_sha256_get` |
 
 </details>
 
@@ -401,10 +444,17 @@ kept one the API dropped). It needs no running instance.
 </details>
 
 <details>
-<summary><code>aceapi_v2_client.api.signatures</code> — 7 operations</summary>
+<summary><code>aceapi_v2_client.api.signatures</code> — 15 operations</summary>
 
 | operation | module |
 | --------- | ------ |
+| `GET /signatures/tuning/items` | `list_items_signatures_tuning_items_get` |
+| `GET /signatures/tuning/items/export/csv` | `export_items_csv_signatures_tuning_items_export_csv_get` |
+| `GET /signatures/tuning/items/export/ndjson` | `export_items_ndjson_signatures_tuning_items_export_ndjson_get` |
+| `GET /signatures/tuning/items/{item_id}` | `get_item_signatures_tuning_items_item_id_get` |
+| `GET /signatures/tuning/items/{item_id}/requests` | `list_requests_signatures_tuning_items_item_id_requests_get` |
+| `POST /signatures/tuning/items/{item_id}/state` | `set_state_signatures_tuning_items_item_id_state_post` |
+| `DELETE /signatures/tuning/requests/{request_id}` | `withdraw_request_signatures_tuning_requests_request_id_delete` |
 | `GET /signatures/yara-qa/` | `list_signatures_signatures_yara_qa_get` |
 | `GET /signatures/yara-qa/matches/{match_id}` | `get_match_signatures_yara_qa_matches_match_id_get` |
 | `GET /signatures/yara-qa/matches/{match_id}/download` | `download_match_signatures_yara_qa_matches_match_id_download_get` |
@@ -412,11 +462,12 @@ kept one the API dropped). It needs no running instance.
 | `GET /signatures/yara-qa/{signature_uuid}` | `get_signature_signatures_yara_qa_signature_uuid_get` |
 | `GET /signatures/yara-qa/{signature_uuid}/download` | `download_signature_matches_signatures_yara_qa_signature_uuid_download_get` |
 | `GET /signatures/yara-qa/{signature_uuid}/matches` | `list_matches_signatures_yara_qa_signature_uuid_matches_get` |
+| `POST /signatures/yara-qa/{signature_uuid}/purge` | `purge_matches_signatures_yara_qa_signature_uuid_purge_post` |
 
 </details>
 
 <details>
-<summary><code>aceapi_v2_client.api.svs</code> — 123 operations</summary>
+<summary><code>aceapi_v2_client.api.svs</code> — 126 operations</summary>
 
 | operation | module |
 | --------- | ------ |
@@ -519,6 +570,9 @@ kept one the API dropped). It needs no running instance.
 | `GET /svs/tests/export/csv` | `export_tests_csv_svs_tests_export_csv_get` |
 | `GET /svs/tests/export/ndjson` | `export_tests_ndjson_svs_tests_export_ndjson_get` |
 | `GET /svs/tests/{guid}` | `get_test_svs_tests_guid_get` |
+| `DELETE /svs/tests/{guid}/exclusion` | `remove_test_exclusion_svs_tests_guid_exclusion_delete` |
+| `GET /svs/tests/{guid}/exclusion` | `get_test_exclusion_svs_tests_guid_exclusion_get` |
+| `PUT /svs/tests/{guid}/exclusion` | `set_test_exclusion_svs_tests_guid_exclusion_put` |
 | `DELETE /svs/tests/{guid}/expectations/{platform}/{signature_uuid}` | `remove_expectation_svs_tests_guid_expectations_platform_signature_uuid_delete` |
 | `PUT /svs/tests/{guid}/expectations/{platform}/{signature_uuid}` | `set_expectation_svs_tests_guid_expectations_platform_signature_uuid_put` |
 | `DELETE /svs/tests/{guid}/ignores/{signature_uuid}` | `remove_test_ignore_svs_tests_guid_ignores_signature_uuid_delete` |
@@ -595,9 +649,9 @@ kept one the API dropped). It needs no running instance.
 
 ### Endpoints that do not return JSON
 
-14 operations serve something other than `application/json`, besides the
+16 operations serve something other than `application/json`, besides the
 list exports below. They still return their payload through `.parsed`, but with a
-caveat on 10 of them:
+caveat on 12 of them:
 
 | operation | `.parsed` holds | annotated as |
 | --------- | --------------- | ------------ |
@@ -610,13 +664,15 @@ caveat on 10 of them:
 | `GET /alerts/{alert_uuid}/observables/{observable_uuid}/zip` | the zip, as **`bytes`** | `str` |
 | `GET /crashes/{crash_id}/download` | the zip, as **`bytes`** | `str` |
 | `GET /email/archive` | the raw email, as **`bytes`** | `str` |
+| `GET /email/archive/{sha256}` | the raw email, as **`bytes`** | `str` |
+| `POST /email/archive/download` | the zip, as **`bytes`** | `str` |
 | `GET /signatures/yara-qa/matches/{match_id}/download` | the zip, as **`bytes`** | `str` |
 | `GET /signatures/yara-qa/{signature_uuid}/download` | the zip, as **`bytes`** | `str` |
 | `GET /svs/samples/download` | the zip, as **`bytes`** | `str` |
 | `GET /svs/samples/{sha256}/{rule_uuid}/download` | the zip, as **`bytes`** | `str` |
 | `GET /svs/yara/validations/{validation_uuid}/download` | the zip, as **`bytes`** | `str` |
 
-The 10 binary downloads really do hand back `bytes` at runtime — the `str`
+The 12 binary downloads really do hand back `bytes` at runtime — the `str`
 annotation is an artifact of the schema declaring the body as a string with a
 `contentMediaType`, and the generator honouring that literally. Write the result
 straight to a file in binary mode:
@@ -634,11 +690,12 @@ Path("alert.zip").write_bytes(response.content)
 ```
 
 Every zip archive is **encrypted with the password `infected`**: they hold
-files from an alert, a crash, a signature's matches or the SVS sample corpus,
+files from an alert, a crash, a signature's matches, archived emails or the SVS
+sample corpus,
 which may be live malware.
 
 Most list endpoints also have two streaming exports, `.../export/csv`
-(22 operations) and `.../export/ndjson` (23). The CSV
+(23 operations) and `.../export/ndjson` (24). The CSV
 exports parse into a `str`. The NDJSON exports return **`bytes`**, one JSON object
 per line (again annotated `str`). Split and decode them yourself:
 

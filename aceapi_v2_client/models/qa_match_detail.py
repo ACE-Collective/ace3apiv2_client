@@ -24,6 +24,7 @@ class QAMatchDetail:
         id (int):
         signature_uuid (str):
         signature_version (str):
+        version_kind (str): content or commit, as in the signature's versions
         sha256 (str):
         file_name (str):
         file_size (int):
@@ -44,6 +45,7 @@ class QAMatchDetail:
     id: int
     signature_uuid: str
     signature_version: str
+    version_kind: str
     sha256: str
     file_name: str
     file_size: int
@@ -65,6 +67,8 @@ class QAMatchDetail:
         signature_uuid = self.signature_uuid
 
         signature_version = self.signature_version
+
+        version_kind = self.version_kind
 
         sha256 = self.sha256
 
@@ -105,6 +109,7 @@ class QAMatchDetail:
                 "id": id,
                 "signature_uuid": signature_uuid,
                 "signature_version": signature_version,
+                "version_kind": version_kind,
                 "sha256": sha256,
                 "file_name": file_name,
                 "file_size": file_size,
@@ -135,6 +140,8 @@ class QAMatchDetail:
         signature_uuid = d.pop("signature_uuid")
 
         signature_version = d.pop("signature_version")
+
+        version_kind = d.pop("version_kind")
 
         sha256 = d.pop("sha256")
 
@@ -178,6 +185,7 @@ class QAMatchDetail:
             id=id,
             signature_uuid=signature_uuid,
             signature_version=signature_version,
+            version_kind=version_kind,
             sha256=sha256,
             file_name=file_name,
             file_size=file_size,

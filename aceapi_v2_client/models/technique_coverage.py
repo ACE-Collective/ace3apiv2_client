@@ -13,6 +13,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.coverage_row import CoverageRow
     from ..models.coverage_test import CoverageTest
+    from ..models.excluded_test import ExcludedTest
     from ..models.manual_signature import ManualSignature
     from ..models.measured_signature import MeasuredSignature
     from ..models.removed_test import RemovedTest
@@ -44,6 +45,8 @@ class TechniqueCoverage:
             below are read now
         manual_signatures_error (None | str | Unset): why the signature tags couldn't be read; manual_signatures is then
             empty
+        excluded_tests (list[ExcludedTest] | Unset): tests a person excluded that are still in their repository; they
+            don't count
     """
 
     requested: str
@@ -62,6 +65,7 @@ class TechniqueCoverage:
     tactics: list[str] | Unset = UNSET
     refreshed_at: datetime.datetime | None | Unset = UNSET
     manual_signatures_error: None | str | Unset = UNSET
+    excluded_tests: list[ExcludedTest] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -135,6 +139,13 @@ class TechniqueCoverage:
         else:
             manual_signatures_error = self.manual_signatures_error
 
+        excluded_tests: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.excluded_tests, Unset):
+            excluded_tests = []
+            for excluded_tests_item_data in self.excluded_tests:
+                excluded_tests_item = excluded_tests_item_data.to_dict()
+                excluded_tests.append(excluded_tests_item)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -162,6 +173,8 @@ class TechniqueCoverage:
             field_dict["refreshed_at"] = refreshed_at
         if manual_signatures_error is not UNSET:
             field_dict["manual_signatures_error"] = manual_signatures_error
+        if excluded_tests is not UNSET:
+            field_dict["excluded_tests"] = excluded_tests
 
         return field_dict
 
@@ -169,6 +182,7 @@ class TechniqueCoverage:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.coverage_row import CoverageRow
         from ..models.coverage_test import CoverageTest
+        from ..models.excluded_test import ExcludedTest
         from ..models.manual_signature import ManualSignature
         from ..models.measured_signature import MeasuredSignature
         from ..models.removed_test import RemovedTest
@@ -280,6 +294,15 @@ class TechniqueCoverage:
             d.pop("manual_signatures_error", UNSET)
         )
 
+        _excluded_tests = d.pop("excluded_tests", UNSET)
+        excluded_tests: list[ExcludedTest] | Unset = UNSET
+        if _excluded_tests is not UNSET:
+            excluded_tests = []
+            for excluded_tests_item_data in _excluded_tests:
+                excluded_tests_item = ExcludedTest.from_dict(excluded_tests_item_data)
+
+                excluded_tests.append(excluded_tests_item)
+
         technique_coverage = cls(
             requested=requested,
             technique=technique,
@@ -297,6 +320,7 @@ class TechniqueCoverage:
             tactics=tactics,
             refreshed_at=refreshed_at,
             manual_signatures_error=manual_signatures_error,
+            excluded_tests=excluded_tests,
         )
 
         technique_coverage.additional_properties = d

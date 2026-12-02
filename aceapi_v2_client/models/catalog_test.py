@@ -29,11 +29,14 @@ class CatalogTest:
         first_seen_at (datetime.datetime):
         updated_at (datetime.datetime): when the catalog row last changed; the changed_since key. A change to the test's
             runs or state doesn't change it
-        test_state (str): never_run, awaiting_review, no_expectations, failing, stale or validated: never_run without
-            runs, else the worst of its platforms' states (docs/SVS_API.md, *Tests*)
+        test_state (str): excluded, never_run, awaiting_review, no_expectations, failing, stale or validated: excluded
+            while it is excluded, never_run without runs, else the worst of its platforms' states (docs/SVS_API.md, *Tests*)
         technique_name (None | str | Unset):
         executor (None | str | Unset): command_prompt, powershell, sh, bash or manual
         removed_at (datetime.datetime | None | Unset): when the test disappeared from its repository; it keeps its runs
+        excluded_at (datetime.datetime | None | Unset): when it was excluded; null while it isn't
+        excluded_by (None | str | Unset): who excluded it (username)
+        exclusion_reason (None | str | Unset): why it was excluded
         run_count (int | Unset): every run registered for it Default: 0.
         last_run_id (None | str | Unset): its latest run's uuid
         last_run_at (datetime.datetime | None | Unset): when its latest run was registered
@@ -59,6 +62,9 @@ class CatalogTest:
     technique_name: None | str | Unset = UNSET
     executor: None | str | Unset = UNSET
     removed_at: datetime.datetime | None | Unset = UNSET
+    excluded_at: datetime.datetime | None | Unset = UNSET
+    excluded_by: None | str | Unset = UNSET
+    exclusion_reason: None | str | Unset = UNSET
     run_count: int | Unset = 0
     last_run_id: None | str | Unset = UNSET
     last_run_at: datetime.datetime | None | Unset = UNSET
@@ -111,6 +117,26 @@ class CatalogTest:
             removed_at = self.removed_at.isoformat()
         else:
             removed_at = self.removed_at
+
+        excluded_at: None | str | Unset
+        if isinstance(self.excluded_at, Unset):
+            excluded_at = UNSET
+        elif isinstance(self.excluded_at, datetime.datetime):
+            excluded_at = self.excluded_at.isoformat()
+        else:
+            excluded_at = self.excluded_at
+
+        excluded_by: None | str | Unset
+        if isinstance(self.excluded_by, Unset):
+            excluded_by = UNSET
+        else:
+            excluded_by = self.excluded_by
+
+        exclusion_reason: None | str | Unset
+        if isinstance(self.exclusion_reason, Unset):
+            exclusion_reason = UNSET
+        else:
+            exclusion_reason = self.exclusion_reason
 
         run_count = self.run_count
 
@@ -171,6 +197,12 @@ class CatalogTest:
             field_dict["executor"] = executor
         if removed_at is not UNSET:
             field_dict["removed_at"] = removed_at
+        if excluded_at is not UNSET:
+            field_dict["excluded_at"] = excluded_at
+        if excluded_by is not UNSET:
+            field_dict["excluded_by"] = excluded_by
+        if exclusion_reason is not UNSET:
+            field_dict["exclusion_reason"] = exclusion_reason
         if run_count is not UNSET:
             field_dict["run_count"] = run_count
         if last_run_id is not UNSET:
@@ -250,6 +282,41 @@ class CatalogTest:
 
         removed_at = _parse_removed_at(d.pop("removed_at", UNSET))
 
+        def _parse_excluded_at(data: object) -> datetime.datetime | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                excluded_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return excluded_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None | Unset, data)
+
+        excluded_at = _parse_excluded_at(d.pop("excluded_at", UNSET))
+
+        def _parse_excluded_by(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        excluded_by = _parse_excluded_by(d.pop("excluded_by", UNSET))
+
+        def _parse_exclusion_reason(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        exclusion_reason = _parse_exclusion_reason(d.pop("exclusion_reason", UNSET))
+
         run_count = d.pop("run_count", UNSET)
 
         def _parse_last_run_id(data: object) -> None | str | Unset:
@@ -327,6 +394,9 @@ class CatalogTest:
             technique_name=technique_name,
             executor=executor,
             removed_at=removed_at,
+            excluded_at=excluded_at,
+            excluded_by=excluded_by,
+            exclusion_reason=exclusion_reason,
             run_count=run_count,
             last_run_id=last_run_id,
             last_run_at=last_run_at,

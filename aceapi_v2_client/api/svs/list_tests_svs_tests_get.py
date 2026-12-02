@@ -102,8 +102,8 @@ def sync_detailed(
     Args:
         f (list[str] | Unset): a filter in the share-link encoding (`[!]slug:v1,v2`) with the
             tests screen's slugs: technique (T1059 also finds its sub-techniques), name, platform,
-            executor, repository, removed (see docs/SVS_API.md); repeat for more. Filters are ANDed,
-            the values of one ORed.
+            executor, repository, removed, excluded (see docs/SVS_API.md); repeat for more. Filters
+            are ANDed, the values of one ORed.
         changed_since (datetime.datetime | None | Unset): only tests added, changed or removed at
             or after this time (UTC if no offset is given)
         cursor (None | str | Unset): the next_cursor of the previous page
@@ -147,8 +147,8 @@ def sync(
     Args:
         f (list[str] | Unset): a filter in the share-link encoding (`[!]slug:v1,v2`) with the
             tests screen's slugs: technique (T1059 also finds its sub-techniques), name, platform,
-            executor, repository, removed (see docs/SVS_API.md); repeat for more. Filters are ANDed,
-            the values of one ORed.
+            executor, repository, removed, excluded (see docs/SVS_API.md); repeat for more. Filters
+            are ANDed, the values of one ORed.
         changed_since (datetime.datetime | None | Unset): only tests added, changed or removed at
             or after this time (UTC if no offset is given)
         cursor (None | str | Unset): the next_cursor of the previous page
@@ -187,8 +187,8 @@ async def asyncio_detailed(
     Args:
         f (list[str] | Unset): a filter in the share-link encoding (`[!]slug:v1,v2`) with the
             tests screen's slugs: technique (T1059 also finds its sub-techniques), name, platform,
-            executor, repository, removed (see docs/SVS_API.md); repeat for more. Filters are ANDed,
-            the values of one ORed.
+            executor, repository, removed, excluded (see docs/SVS_API.md); repeat for more. Filters
+            are ANDed, the values of one ORed.
         changed_since (datetime.datetime | None | Unset): only tests added, changed or removed at
             or after this time (UTC if no offset is given)
         cursor (None | str | Unset): the next_cursor of the previous page
@@ -230,8 +230,8 @@ async def asyncio(
     Args:
         f (list[str] | Unset): a filter in the share-link encoding (`[!]slug:v1,v2`) with the
             tests screen's slugs: technique (T1059 also finds its sub-techniques), name, platform,
-            executor, repository, removed (see docs/SVS_API.md); repeat for more. Filters are ANDed,
-            the values of one ORed.
+            executor, repository, removed, excluded (see docs/SVS_API.md); repeat for more. Filters
+            are ANDed, the values of one ORed.
         changed_since (datetime.datetime | None | Unset): only tests added, changed or removed at
             or after this time (UTC if no offset is given)
         cursor (None | str | Unset): the next_cursor of the previous page
